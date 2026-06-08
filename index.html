@@ -1,706 +1,650 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-br">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Rocket Worksheet - Planilhas de Corrida Profissionais</title>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIMUTUB - Painel de Monitoramento Científico</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
-        :root {
-            --bg-main: #070A13;
-            --bg-card: #111625;
-            --primary-orange: #FF6B00;
-            --primary-orange-glow: rgba(255, 107, 0, 0.2);
-            --blue-dark: #0A1931;
-            --white: #FFFFFF;
-            --text-muted: #8A99AD;
-            --border-color: #1E2640;
-            --success: #00E676;
-            --radius-lg: 20px;
-            --radius-md: 12px;
-            --radius-sm: 8px;
-            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
+        /* RESET & BASE */
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-            -webkit-tap-highlight-color: transparent;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
         }
 
         body {
-            background-color: var(--bg-main);
-            color: var(--white);
-            overflow-x: hidden;
-            font-size: 16px;
-            padding-bottom: 90px;
+            background: radial-gradient(circle at 50% 50%, #0d1f14 0%, #050b07 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            color: #e2e8f0;
         }
 
-        /* --- TELA DE CARREGAMENTO (SPLASH SCREEN) --- */
-        #splash-screen {
-            position: fixed;
-            top: 0; left: 0; width: 100vw; height: 100vh;
-            background: var(--bg-main);
-            z-index: 9999;
+        /* SMARTPHONE CONTAINER */
+        .smartphone-container {
+            width: 390px;
+            height: 800px;
+            background: #09110c;
+            border-radius: 45px;
+            box-shadow: 0 0 50px rgba(56, 176, 0, 0.15), inset 0 0 20px rgba(255,255,255,0.05);
+            border: 10px solid #1e293b;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* TELA DE CARREGAMENTO */
+        .splash-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #050b07;
+            z-index: 100;
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            transition: opacity 0.5s ease, visibility 0.5s;
+            transition: opacity 0.5s ease, pointer-events 0.5s ease;
         }
 
-        #splash-screen.fade-out {
-            opacity: 0; visibility: hidden; pointer-events: none;
+        .splash-screen.fade-out {
+            opacity: 0;
+            pointer-events: none;
         }
 
-        .runner-animation {
-            font-size: 3.5rem;
-            margin-bottom: 20px;
-            animation: runningMotion 0.8s infinite linear;
+        .logo-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 40px;
         }
 
-        @keyframes runningMotion {
-            0% { transform: translateX(-10px); }
-            50% { transform: translateX(10px); }
-            100% { transform: translateX(-10px); }
+        .logo-icon-wrapper {
+            position: relative;
+            width: 90px;
+            height: 90px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
         }
 
-        .splash-title {
-            font-size: 2.4rem;
+        .logo-circle-external {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border: 2px dashed rgba(112, 224, 0, 0.4);
+            border-radius: 50%;
+            animation: rotateClockwise 8s linear infinite;
+        }
+
+        .logo-circle-internal {
+            position: absolute;
+            width: 76%;
+            height: 76%;
+            border: 2px solid #38b000;
+            border-radius: 50%;
+            box-shadow: 0 0 20px rgba(56, 176, 0, 0.3);
+        }
+
+        .logo-icon-wrapper i {
+            font-size: 32px;
+            color: #70e000;
+            z-index: 2;
+            animation: pulseLogo 2s infinite ease-in-out;
+        }
+
+        .logo-text {
+            font-size: 32px;
             font-weight: 900;
-            letter-spacing: 3px;
-            color: var(--white);
-            margin-bottom: 10px;
+            letter-spacing: 5px;
+            background: linear-gradient(135deg, #ffffff 30%, #70e000 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo-sub {
+            font-size: 10px;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-top: -8px;
+        }
+
+        .loader-bar-container {
+            width: 160px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .loader-bar-progress {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #38b000, #70e000);
+            box-shadow: 0 0 10px #70e000;
+            animation: fillProgress 3s linear forwards;
+        }
+
+        /* SCREEN */
+        .app-screen {
+            background: linear-gradient(180deg, rgba(13, 31, 20, 0.8) 0%, rgba(5, 11, 7, 0.95) 100%);
+            flex: 1;
+            overflow-y: auto;
+            padding: 25px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* HEADER */
+        .app-header {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            border-bottom: 1px solid rgba(56, 176, 0, 0.2);
+            padding-bottom: 15px;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand i {
+            color: #38b000;
+            font-size: 24px;
+        }
+
+        .brand h1 {
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            background: linear-gradient(90deg, #70e000, #38b000);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .badge-massa {
+            background: rgba(56, 176, 0, 0.1);
+            border: 1px solid #38b000;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            color: #70e000;
+        }
+
+        /* ALINHAMENTO DOS BOTÕES */
+        .header-buttons {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .btn-nav-header {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #94a3b8;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all 0.2s;
+            flex: 1;
+        }
+
+        .btn-nav-header:hover {
+            background: rgba(56, 176, 0, 0.1);
+            border-color: #38b000;
+            color: #70e000;
+        }
+
+        /* CARDS */
+        .card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 20px;
+        }
+
+        .card-title {
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: #94a3b8;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-title i { color: #70e000; }
+
+        /* INPUTS NUMÉRICOS */
+        .input-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 10px 15px;
+            border-radius: 14px;
+            margin-bottom: 12px;
+        }
+
+        .input-num {
+            width: 70px;
+            background: transparent;
+            border: none;
+            color: #70e000;
+            font-size: 18px;
+            font-weight: bold;
+            text-align: right;
+            outline: none;
+        }
+
+        .btn-action {
+            width: 100%;
+            background: linear-gradient(135deg, #38b000 0%, #007200 100%);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 14px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 5px;
+            box-shadow: 0 4px 15px rgba(0, 114, 0, 0.4);
+        }
+
+        .prediction-display {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 10px 0;
+        }
+
+        .prediction-number {
+            font-size: 38px;
+            font-weight: 900;
+            color: #70e000;
+            text-shadow: 0 0 15px rgba(112, 224, 0, 0.4);
+        }
+
+        .prediction-label {
+            font-size: 11px;
+            color: #64748b;
+            text-transform: uppercase;
+        }
+
+        /* FEED HISTÓRICO */
+        .feed-container { display: flex; flex-direction: column; gap: 12px; }
+        .feed-item {
+            background: linear-gradient(90deg, rgba(56, 176, 0, 0.03) 0%, transparent 100%);
+            border-left: 4px solid #38b000;
+            padding: 14px;
+            border-radius: 0 14px 14px 0;
+        }
+        .feed-item h4 { color: #70e000; font-size: 13px; display: flex; justify-content: space-between; }
+        .btn-delete { background: transparent; border: none; color: #ef4444; cursor: pointer; }
+
+        /* MODAIS GENERALIZADOS */
+        .modal-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(5, 11, 7, 0.95);
+            backdrop-filter: blur(12px);
+            z-index: 90;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            padding: 20px;
+        }
+
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+        .modal-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(56, 176, 0, 0.3);
+            border-radius: 28px;
+            padding: 25px;
+            width: 100%;
+            box-shadow: 0 0 30px rgba(56, 176, 0, 0.2);
             text-align: center;
         }
 
-        .splash-title span {
-            color: var(--primary-orange);
+        .modal-card h2 { font-size: 18px; color: #70e000; margin-bottom: 15px; text-transform: uppercase; }
+        .dev-section {
+            margin-bottom: 12px; text-align: left;
+            background: rgba(0, 0, 0, 0.3); padding: 12px;
+            border-radius: 14px; border-left: 3px solid #38b000;
         }
+        .dev-section h3 { font-size: 11px; color: #94a3b8; text-transform: uppercase; }
+        .dev-section p { font-size: 13px; color: #edf2f7; margin-top: 2px; }
 
-        .splash-slogan {
-            color: var(--text-muted);
-            font-size: 1rem;
-            font-weight: 400;
-            letter-spacing: 0.5px;
+        /* ESTILOS ESPECÍFICOS DO TUTORIAL */
+        .recipe-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
         }
-
-        /* --- LAYOUT E UTILITÁRIOS --- */
-        .container {
-            max-width: 480px;
-            margin: 0 auto;
-            padding: 20px 16px;
+        .recipe-badge {
+            background: rgba(255,255,255,0.05);
+            padding: 8px;
+            border-radius: 10px;
+            font-size: 12px;
+            text-align: left;
+            border: 1px solid rgba(255,255,255,0.05);
         }
-
-        .page { display: none; animation: fadeIn 0.4s ease-out forwards; }
-        .page.active { display: block; }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(8px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .premium-card {
-            background-color: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: var(--radius-lg);
-            padding: 20px;
-            margin-bottom: 16px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
-        }
-
-        h2 { font-size: 1.35rem; font-weight: 800; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
-        .accent-orange { color: var(--primary-orange); }
-
-        /* --- FORM CONTROL --- */
-        select {
-            width: 100%; padding: 14px; background: var(--bg-main); border: 1px solid var(--border-color);
-            border-radius: var(--radius-md); color: var(--white); font-size: 1rem; transition: var(--transition);
-        }
-        select:focus { outline: none; border-color: var(--primary-orange); }
-
-        /* --- DASHBOARD WIDGETS --- */
-        .stats-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
-        .stat-box { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 14px; text-align: center; }
-        .stat-box p { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; margin-bottom: 4px; letter-spacing: 0.5px; }
-        .stat-box h3 { font-size: 1.4rem; font-weight: 800; color: var(--white); }
-        .stat-box.highlight h3 { color: var(--primary-orange); }
-
-        /* Treino Ativo Widget */
-        .active-workout-box {
-            background: linear-gradient(135deg, var(--blue-dark) 0%, var(--bg-card) 100%);
-            border-left: 5px solid var(--primary-orange);
-        }
-
-        .badge-type {
-            display: inline-block; padding: 4px 10px; border-radius: var(--radius-sm); font-size: 0.75rem; font-weight: 700; text-transform: uppercase; margin-bottom: 8px;
-        }
-
-        /* --- COMPONENTE DA LISTA DE DIAS --- */
-        .day-strip-item {
-            background: var(--bg-main); border: 1px solid var(--border-color); border-radius: var(--radius-md);
-            padding: 16px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;
-            transition: var(--transition);
-        }
-        .day-strip-item.completed { border-color: var(--success); background: rgba(0, 230, 118, 0.03); }
+        .recipe-badge strong { color: #70e000; }
         
-        .btn-check {
-            width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--border-color);
-            background: transparent; color: var(--text-muted); font-weight: bold; cursor: pointer; display: flex;
-            align-items: center; justify-content: center; transition: var(--transition);
+        .step-container {
+            background: rgba(0,0,0,0.4);
+            padding: 15px;
+            border-radius: 14px;
+            text-align: left;
+            min-height: 100px;
+            margin-bottom: 15px;
+            border: 1px solid rgba(56,176,0,0.1);
         }
-        .day-strip-item.completed .btn-check, .btn-check.checked-active {
-            background: var(--success) !important; border-color: var(--success) !important; color: var(--bg-main) !important;
+        .step-container h4 { color: #70e000; font-size: 13px; margin-bottom: 5px; }
+        .step-container p { font-size: 13px; color: #cbd5e1; line-height: 1.4; }
+
+        .tutorial-image {
+            width: 100%;
+            height: 140px;
+            object-fit: cover;
+            border-radius: 14px;
+            margin-bottom: 15px;
+            border: 2px solid #38b000;
+            display: none;
         }
 
-        /* --- CALENDÁRIO MENSAL GRID --- */
-        .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; text-align: center; }
-        .calendar-day-label { font-size: 0.75rem; color: var(--text-muted); font-weight: 700; padding-bottom: 6px; }
-        .calendar-day-cell {
-            aspect-ratio: 1; display: flex; flex-direction: column; justify-content: center; align-items: center;
-            background: var(--bg-main); border: 1px solid var(--border-color); border-radius: var(--radius-sm); font-size: 0.85rem; font-weight: 600; position: relative;
+        .tutorial-nav {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
         }
-        .calendar-day-cell.has-workout::after {
-            content: ''; width: 5px; height: 5px; background: var(--primary-orange); border-radius: 50%; position: absolute; bottom: 4px;
+        .btn-tuto {
+            background: rgba(255,255,255,0.1);
+            border: none; color: white; padding: 8px 16px;
+            border-radius: 8px; font-size: 12px; font-weight: bold; cursor: pointer;
         }
-        .calendar-day-cell.done { border-color: var(--success); color: var(--success); }
-        .calendar-day-cell.rest { color: var(--text-muted); background: rgba(255,255,255,0.01); }
+        .btn-tuto.next { background: #38b000; }
 
-        /* --- BOTÃO E DESIGN DE INFORMAÇÕES DE CRIADORES --- */
-        .btn-creator-info {
-            width: 100%; background: linear-gradient(90deg, #111625 0%, #1a2238 100%); border: 1px solid var(--border-color);
-            color: var(--white); padding: 16px; border-radius: var(--radius-md); font-weight: 700; font-size: 0.95rem;
-            cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; transition: var(--transition);
-            margin-top: 10px; margin-bottom: 16px;
-        }
-        .btn-creator-info:important { border-color: var(--primary-orange); }
-        
-        .creator-modal-content {
-            display: none; background: var(--bg-card); border: 1px solid var(--border-color);
-            border-radius: var(--radius-lg); padding: 20px; margin-bottom: 16px; animation: fadeIn 0.3s ease-out;
-        }
-        .creator-modal-content.show { display: block; }
-        
-        .creator-profile-box {
-            background: var(--bg-main); border: 1px solid var(--border-color); padding: 14px; border-radius: var(--radius-md); margin-top: 12px;
-        }
-        .creator-link {
-            display: inline-flex; align-items: center; gap: 6px; color: var(--primary-orange); text-decoration: none; font-size: 0.9rem; font-weight: 600; margin-top: 6px;
+        .btn-close-modal {
+            background: transparent; border: 1px solid rgba(255,255,255,0.2);
+            color: #cbd5e1; padding: 8px 16px; border-radius: 8px;
+            cursor: pointer; font-size: 12px; font-weight: bold; margin-top: 10px;
         }
 
-        /* --- BOTTOM NAV --- */
-        nav.nav-bottom {
-            position: fixed; bottom: 0; left: 0; right: 0;
-            background-color: var(--bg-card); border-top: 1px solid var(--border-color);
-            display: flex; justify-content: space-around; padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); z-index: 1000;
-        }
-        .nav-item {
-            background: none; border: none; color: var(--text-muted); display: flex; flex-direction: column;
-            align-items: center; gap: 4px; cursor: pointer; width: 25%; font-size: 0.75rem; font-weight: 700; transition: var(--transition);
-        }
-        .nav-item span.icon { font-size: 1.3rem; transition: var(--transition); }
-        .nav-item.active { color: var(--primary-orange); }
-        .nav-item.active span.icon { transform: translateY(-2px); }
+        /* ANIMATIONS */
+        @keyframes rotateClockwise { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes fillProgress { from { width: 0%; } to { width: 100%; } }
     </style>
 </head>
 <body>
 
-    <div id="splash-screen">
-        <div class="runner-animation">🏃‍♂️</div>
-        <div class="splash-title">ROCKET <span>WORKSHEET</span></div>
-        <div class="splash-slogan">"Seu próximo recorde começa aqui."</div>
+<div class="smartphone-container">
+    
+    <div class="splash-screen" id="splash">
+        <div class="logo-container">
+            <div class="logo-icon-wrapper">
+                <div class="logo-circle-external"></div>
+                <div class="logo-circle-internal"></div>
+                <i class="fa-solid fa-seedling"></i>
+            </div>
+            <h2 class="logo-text">SIMUTUB</h2>
+            <span class="logo-sub">SIMULADOR DE TUBETES BIODEGRADÁVEIS</span>
+        </div>
+        <div class="loader-bar-container"><div class="loader-bar-progress"></div></div>
     </div>
 
-    <div class="container">
-        
-        <div id="page-home" class="page active">
-            <div style="margin-bottom: 24px;">
-                <p style="color: var(--text-muted); font-size: 0.9rem;">Evolução e Desempenho</p>
-                <h1 style="font-weight: 900; font-size: 1.7rem;">Fala, <span class="accent-orange">Atleta</span>!</h1>
+    <div class="modal-overlay" id="modal-devs">
+        <div class="modal-card">
+            <h2><i class="fa-solid fa-users-gear"></i> Corpo Técnico</h2>
+            <div class="dev-section">
+                <h3>App desenvolvido por</h3>
+                <p>José Victor (Atual Programador e Designer)</p>
             </div>
-
-            <div class="premium-card">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-                    <span style="font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Meta do Ciclo Ativo</span>
-                    <strong id="dash-meta-txt" class="accent-orange">0 / 0 km</strong>
-                </div>
-                <div style="background: var(--bg-main); height: 8px; border-radius: 100px; overflow: hidden;">
-                    <div id="dash-meta-progress" style="background: var(--primary-orange); height: 100%; width: 0%; transition: var(--transition);"></div>
-                </div>
+            <div class="dev-section">
+                <h3>Ideação</h3>
+                <p>Karla Yasmim, Maria Clara, Adriely Eduarda, Maryana Barbosa, José Victor</p>
             </div>
-
-            <div class="stats-row">
-                <div class="stat-box highlight">
-                    <p>Rodagem Feita</p>
-                    <h3 id="dash-km-semana">0.0 km</h3>
-                </div>
-                <div class="stat-box">
-                    <p>Dias Treinados</p>
-                    <h3 id="dash-streak">0 dias</h3>
-                </div>
-            </div>
-
-            <h2 class="accent-orange">⚡ Treino de Hoje</h2>
-            <div class="premium-card active-workout-box" id="today-workout-container">
-                </div>
-
-            <h2>🗓️ Próxima Sessão</h2>
-            <div class="premium-card" id="next-workout-container" style="opacity: 0.85;">
-                </div>
+            <button class="btn-close-modal" onclick="alternarModal('modal-devs', false)">FECHAR</button>
         </div>
-
-        <div id="page-planilhas" class="page">
-            <h2>🚀 Central de Planilhas</h2>
-            
-            <div class="premium-card">
-                <div class="form-group" style="margin-bottom: 12px;">
-                    <label style="display:block; margin-bottom:6px; font-size:0.8rem; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Selecione a Distância-Alvo</label>
-                    <select id="sheet-distance" onchange="trocarPlanilhaAtiva()">
-                        <option value="3k">3 km (Foco em Ritmo)</option>
-                        <option value="5k" selected>5 km (Iniciação / Performance)</option>
-                        <option value="10k">10 km (Resistência de Ritmo)</option>
-                        <option value="15k">15 km (Transição Longa)</option>
-                        <option value="21k">21 km (Meia Maratona)</option>
-                        <option value="42k">42 km (Maratona)</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label style="display:block; margin-bottom:6px; font-size:0.8rem; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Nível do Ciclo Atual</label>
-                    <select id="sheet-level" onchange="trocarPlanilhaAtiva()">
-                        <option value="Iniciante">Iniciante</option>
-                        <option value="Intermediário">Intermediário</option>
-                        <option value="Avançado">Avançado</option>
-                    </select>
-                </div>
-            </div>
-
-            <h3 style="font-size:1.1rem; margin-bottom:12px;" id="sheet-title-display">Microciclo de Treinos</h3>
-            <div id="days-list-container">
-                </div>
-        </div>
-
-        <div id="page-calendario" class="page">
-            <h2>📅 Ciclo Mensal</h2>
-            <div class="premium-card">
-                <div style="display:flex; justify-content:space-between; margin-bottom:16px;">
-                    <strong id="calendar-month-name">Junho 2026</strong>
-                    <span style="font-size:0.85rem; color:var(--success); font-weight:700;">● Concluídos</span>
-                </div>
-                
-                <div class="calendar-grid">
-                    <div class="calendar-day-label">D</div>
-                    <div class="calendar-day-label">S</div>
-                    <div class="calendar-day-label">T</div>
-                    <div class="calendar-day-label">Q</div>
-                    <div class="calendar-day-label">Q</div>
-                    <div class="calendar-day-label">S</div>
-                    <div class="calendar-day-label">S</div>
-                </div>
-            </div>
-        </div>
-
-        <div id="page-perfil" class="page">
-            <div class="premium-card" style="text-align: center; background: linear-gradient(180deg, var(--blue-dark) 0%, var(--bg-card) 100%);">
-                <div style="width: 70px; height: 70px; border-radius: 50%; background: var(--primary-orange); margin: 0 auto 12px; display:flex; align-items:center; justify-content:center; font-size:1.8rem; font-weight:900;">🏃‍♂️</div>
-                <h3>Atleta Rocket</h3>
-                <p id="profile-objective" style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">Objetivo: 5 km Iniciante</p>
-            </div>
-
-            <button class="btn-creator-info" onclick="toggleCreatorsInfo()">
-                <span>🚀</span> INFORMAÇÕES DO CRIADOR <span>▼</span>
-            </button>
-            
-            <div id="creator-modal" class="creator-modal-content">
-                <h4 style="font-size:1.1rem; border-bottom:1px solid var(--border-color); padding-bottom:8px; margin-bottom:8px;">Equipe Rocket Worksheet</h4>
-                
-                <div class="creator-profile-box">
-                    <p style="font-size:0.75rem; color:var(--primary-orange); text-transform:uppercase; font-weight:700;">Idealizador do Projeto</p>
-                    <strong style="font-size:1.1rem; display:block; margin-top:2px;">Foguetinho (Pedro)</strong>
-                    <a href="https://instagram.com/pedro__snts00" target="_blank" class="creator-link">📸 Instagram: @pedro__snts00</a>
-                </div>
-
-                <div class="creator-profile-box">
-                    <p style="font-size:0.75rem; color:var(--success); text-transform:uppercase; font-weight:700;">Criador do App</p>
-                    <strong style="font-size:1.1rem; display:block; margin-top:2px;">José Victor</strong>
-                    <a href="https://instagram.com/cacheadinho_0fc" target="_blank" class="creator-link" style="display:block;">📸 Instagram: @cacheadinho_0fc</a>
-                    <a href="https://wa.me/5579998558716" target="_blank" class="creator-link" style="color:var(--success); margin-top:8px;">💬 WhatsApp: (79) 99855-8716</a>
-                </div>
-            </div>
-
-            <h2>📊 Estatísticas de Execução Real</h2>
-            <div class="stats-row">
-                <div class="stat-box">
-                    <p>Total Corridas</p>
-                    <h3 id="stat-total-runs">0</h3>
-                </div>
-                <div class="stat-box">
-                    <p>Km Acumulados</p>
-                    <h3 id="stat-total-km">0.0 km</h3>
-                </div>
-            </div>
-            <div class="stats-row">
-                <div class="stat-box">
-                    <p>Melhor Pace Est.</p>
-                    <h3 id="stat-best-pace">--'--"</h3>
-                </div>
-                <div class="stat-box">
-                    <p>Média de Pace Est.</p>
-                    <h3 id="stat-avg-pace">--'--"</h3>
-                </div>
-            </div>
-
-            <div class="premium-card">
-                <h3 style="font-size:1rem; margin-bottom:12px;">Histórico Real de Carga Semanal (Km)</h3>
-                <div style="position: relative; height: 160px; width: 100%;">
-                    <canvas id="evolutionChart"></canvas>
-                </div>
-            </div>
-        </div>
-
     </div>
 
-    <nav class="nav-bottom">
-        <button class="nav-item active" onclick="navegarAba('home', this)">
-            <span class="icon">🏠</span>
-            <span>Início</span>
-        </button>
-        <button class="nav-item" onclick="navegarAba('planilhas', this)">
-            <span class="icon">🚀</span>
-            <span>Planilhas</span>
-        </button>
-        <button class="nav-item" onclick="navegarAba('calendario', this)">
-            <span class="icon">📅</span>
-            <span>Calendário</span>
-        </button>
-        <button class="nav-item" onclick="navegarAba('perfil', this)">
-            <span class="icon">📊</span>
-            <span>Estatísticas</span>
-        </button>
-    </nav>
-
-    <script>
-        // --- BASE DE DADOS DE PLANILHAS (ESTRUTURA MATRIZ) ---
-        const RUNNING_DATABASE = {
-            "3k": { metaSemanal: 12,
-                Iniciante: [
-                    { dia: "Segunda", tipo: "Corrida leve", dist: 2, ritmo: "6'30\" - 7'00\"", obs: "Desenvolver base aeróbica primária.", color: "#4EA8DE" },
-                    { dia: "Terça", tipo: "Descanso", dist: 0, ritmo: "---", obs: "Recuperação muscular.", color: "#8A99AD" },
-                    { dia: "Quarta", tipo: "Intervalado", dist: 2.5, ritmo: "5'00\"", obs: "5x 300m forte por 200m caminhando.", color: "#FF0055" },
-                    { dia: "Quinta", tipo: "Descanso", dist: 0, ritmo: "---", obs: "Pausa estrutural.", color: "#8A99AD" },
-                    { dia: "Sexta", tipo: "Recuperação", dist: 2, ritmo: "7'15\"", obs: "Trote regenerativo contínuo.", color: "#00E676" },
-                    { dia: "Sábado", tipo: "Longão", dist: 3.5, ritmo: "6'40\"", obs: "Superar a distância alvo de forma controlada.", color: "#FF6B00" },
-                    { dia: "Domingo", tipo: "Descanso", dist: 0, ritmo: "---", obs: "Total regenerativo.", color: "#8A99AD" }
-                ],
-                Intermediário: [
-                    { dia: "Segunda", tipo: "Corrida moderada", dist: 3, ritmo: "5'30\"", obs: "Manter ritmo alvo sem quebras.", color: "#FFB703" },
-                    { dia: "Terça", tipo: "Descanso", dist: 0, ritmo: "---", obs: "Recuperação total.", color: "#8A99AD" },
-                    { dia: "Quarta", tipo: "Fartlek", dist: 4, ritmo: "Variado", obs: "1km leve + 5x (1 min forte / 1 min leve).", color: "#FF5400" },
-                    { dia: "Quinta", tipo: "Descanso", dist: 0, ritmo: "---", obs: "Folga programada.", color: "#8A99AD" },
-                    { dia: "Sexta", tipo: "Corrida leve", dist: 3, ritmo: "6'00\"", obs: "Rodagem leve de manutenção.", color: "#4EA8DE" },
-                    { dia: "Sábado", tipo: "Teste de ritmo", dist: 3, ritmo: "4'50\"", obs: "Simulação de prova para tempo de referência.", color: "#7209B7" },
-                    { dia: "Domingo", tipo: "Descanso", dist: 0, ritmo: "---", obs: "Recuperação activa.", color: "#8A99AD" }
-                ],
-                Avançado: [
-                    { dia: "Segunda", tipo: "Corrida forte", dist: 4, ritmo: "4'15\"", obs: "Subir limiar anaeróbico.", color: "#FF0055" },
-                    { dia: "Terça", tipo: "Recuperação", dist: 2, ritmo: "5'30\"", obs: "Trote bem leve.", color: "#00E676" },
-                    { dia: "Quarta", tipo: "Intervalado", dist: 5, ritmo: "3'45\"", obs: "8x 400m fortes com pausa de 1' estático.", color: "#FF0055" },
-                    { dia: "Quinta", tipo: "Descanso", dist: 0, ritmo: "---", obs: "Pausa necessária.", color: "#8A99AD" },
-                    { dia: "Sexta", tipo: "Corrida moderada", dist: 4, ritmo: "4'40\"", obs: "Rodagem progressiva.", color: "#FFB703" },
-                    { dia: "Sábado", tipo: "Longão", dist: 6, ritmo: "5'00\"", obs: "Ganho substancial de volume.", color: "#FF6B00" },
-                    { dia: "Domingo", tipo: "Descanso", dist: 0, ritmo: "---", obs: "Descanso estrutural.", color: "#8A99AD" }
-                ]
-            },
-            "5k": { metaSemanal: 18,
-                Iniciante: [
-                    { dia: "Segunda", tipo: "Corrida leve", dist: 3, ritmo: "6'30\"", obs: "Rodagem estruturada para base.", color: "#4EA8DE" },
-                    { dia: "Terça", tipo: "Descanso", dist: 0, ritmo: "---", obs: "Descanso para regenerar musculatura.", color: "#8A99AD" },
-                    { dia: "Quarta", tipo: "Intervalado", dist: 4, ritmo: "5'45\"", obs: "4x 500m progressivo por 1'30 trote.", color: "#FF0055" },
-                    { dia: "Quinta", tipo: "Descanso", dist: 0, ritmo: "---", obs: "Folga programada.", color: "#8A99AD" },
-                    { dia: "Sexta", tipo: "Recuperação", dist: 3, ritmo: "7'00\"", obs: "Corrida confortável sem forçar.", color: "#00E676" },
-                    { dia: "Sábado", tipo: "Longão", dist: 5, ritmo: "6'45\"", obs: "Fechar a distância-alvo do ciclo.", color: "#FF6B00" },
-                    { dia: "Domingo", tipo: "Descanso", dist: 0, ritmo: "---", obs: "Descanso de final de ciclo.", color: "#8A99AD" }
-                ],
-                Intermediário: [
-                    { dia: "Segunda", tipo: "Corrida moderada", dist: 4, ritmo: "5'15\"", obs: "Manter respiração controlada.", color: "#FFB703" },
-                    { dia: "Terça", tipo: "Descanso", dist: 0, ritmo: "---", obs: "Pausa estrutural.", color: "#8A99AD" },
-                    { dia: "Quarta", tipo: "Intervalado", dist: 5, ritmo: "4'30\"", obs: "5x 800m fortes com recuperação de 200m trote.", color: "#FF0055" },
-                    { dia: "Quinta", tipo: "Recuperação", dist: 3, ritmo: "6'00\"", obs: "Apenas soltar as pernas.", color: "#00E676" },
-                    { dia: "Sexta", tipo: "Corrida moderada", dist: 4, ritmo: "5'20\"", obs: "Ritmo constante.", color: "#FFB703" },
-                    { dia: "Sábado", tipo: "Longão", dist: 7, ritmo: "5'40\"", obs: "Treino de volume confortável.", color: "#FF6B00" },
-                    { dia: "Domingo", tipo: "Descanso", dist: 0, ritmo: "---", obs: "Descanso completo.", color: "#8A99AD" }
-                ],
-                Avançado: [
-                    { dia: "Segunda", tipo: "Corrida forte", dist: 5, ritmo: "4'00\"", obs: "Treino contínuo em limiar de lactato.", color: "#FF0055" },
-                    { dia: "Terça", tipo: "Corrida leve", dist: 4, ritmo: "5'00\"", obs: "Rodagem aeróbica curta.", color: "#4EA8DE" },
-                    { dia: "Quarta", tipo: "Intervalado", dist: 7, ritmo: "3'40\"", obs: "6x 1000m forte com recuperação de 1'30 trote.", color: "#FF0055" },
-                    { dia: "Quinta", tipo: "Descanso", dist: 0, ritmo: "---", obs: "Folga total.", color: "#8A99AD" },
-                    { dia: "Sexta", tipo: "Fartlek", dist: 6, ritmo: "Variado", obs: "Sprints alternados de alta intensidade.", color: "#FF5400" },
-                    { dia: "Sábado", tipo: "Longão", dist: 10, ritmo: "4'45\"", obs: "Dobro da distância alvo.", color: "#FF6B00" },
-                    { dia: "Domingo", tipo: "Descanso", dist: 0, ritmo: "---", obs: "Descanso completo.", color: "#8A99AD" }
-                ]
-            },
-            "10k": { metaSemanal: 28, Iniciante: [ { dia: "Segunda", tipo: "Corrida leve", dist: 5, ritmo: "6'45\"", obs: "Construção de rodagem.", color: "#4EA8DE" }, { dia: "Terça", tipo: "Descanso", dist: 0, ritmo: "---", obs: "Descanso.", color: "#8A99AD" }, { dia: "Quarta", tipo: "Fartlek", dist: 6, ritmo: "Variado", obs: "Estímulos de 2 min rápidos.", color: "#FF5400" }, { dia: "Quinta", tipo: "Descanso", dist: 0, ritmo: "---", obs: "Descanso.", color: "#8A99AD" }, { dia: "Sexta", tipo: "Corrida leve", dist: 4, ritmo: "6'30\"", obs: "Apenas rodagem regular.", color: "#4EA8DE" }, { dia: "Sábado", tipo: "Longão", dist: 8, ritmo: "7'00\"", obs: "Evolução gradativa.", color: "#FF6B00" }, { dia: "Domingo", tipo: "Descanso", dist: 0, ritmo: "---", obs: "Descanso.", color: "#8A99AD" } ], Intermediário: [ { dia: "Segunda", tipo: "Corrida moderada", dist: 6, ritmo: "5'20\"", obs: "Treino de constância.", color: "#FFB703" }, { dia: "Terça", tipo: "Descanso", dist: 0, ritmo: "---", obs: "Descanso.", color: "#8A99AD" }, { dia: "Quarta", tipo: "Intervalado", dist: 8, ritmo: "4'40\"", obs: "5x 1200m com 2' de pausa.", color: "#FF0055" }, { dia: "Quinta", tipo: "Recuperação", dist: 4, ritmo: "6'15\"", obs: "Soltura leve.", color: "#00E676" }, { dia: "Sexta", tipo: "Corrida moderada", dist: 6, ritmo: "5'30\"", obs: "Manter ritmo estável.", color: "#FFB703" }, { dia: "Sábado", tipo: "Longão", dist: 12, ritmo: "5'50\"", obs: "Aumento de stamina.", color: "#FF6B00" }, { dia: "Domingo", tipo: "Descanso", dist: 0, ritmo: "---", obs: "Descanso.", color: "#8A99AD" } ], Avançado: [ { dia: "Segunda", tipo: "Corrida forte", dist: 8, ritmo: "4'10\"", obs: "Pace de prova pretendido.", color: "#FF0055" }, { dia: "Terça", tipo: "Corrida leve", dist: 6, ritmo: "4'50\"", obs: "Rodagem aeróbica.", color: "#4EA8DE" }, { dia: "Quarta", tipo: "Intervalado", dist: 10, ritmo: "3'50\"", obs: "4x 2000m fortes com 2' de recuperação.", color: "#FF0055" }, { dia: "Quinta", tipo: "Descanso", dist: 0, ritmo: "---", obs: "Descanso.", color: "#8A99AD" }, { dia: "Sexta", tipo: "Teste de ritmo", dist: 5, ritmo: "3'55\"", obs: "Controle de tempo nos 5km.", color: "#7209B7" }, { dia: "Sábado", tipo: "Longão", dist: 15, ritmo: "4'30\"", obs: "Volume protetor para provas.", color: "#FF6B00" }, { dia: "Domingo", tipo: "Descanso", dist: 0, ritmo: "---", obs: "Descanso.", color: "#8A99AD" } ] },
-            "15k": { metaSemanal: 35, Iniciante: [ { dia: "Segunda", tipo: "Corrida leve", dist: 6, ritmo: "6'50\"", obs: "Adaptação de rodagem.", color: "#4EA8DE" }, { dia: "Terça", tipo: "Descanso", dist: 0, ritmo: "---", obs: "Descanso.", color: "#8A99AD" }, { dia: "Quarta", tipo: "Corrida moderada", dist: 7, ritmo: "6'10\"", obs: "Manter o ritmo.", color: "#FFB703" }, { dia: "Quinta", tipo: "Descanso", dist: 0, ritmo: "---", obs: "Descanso.", color: "#8A99AD" }, { dia: "Sexta", tipo: "Recuperação", dist: 5, ritmo: "7'10\"", obs: "Trote leve.", color: "#00E676" }, { dia: "Sábado", tipo: "Longão", dist: 10, ritmo: "6'45\"", obs: "Volume progressivo.", color: "#FF6B00" }, { dia: "Domingo", tipo: "Descanso", dist: 0, ritmo: "---", obs: "Descanso.", color: "#8A99AD" } ], Intermediário: [ { dia: "Segunda", tipo: "Corrida moderada", dist: 7, ritmo: "5'30\"", obs: "Ritmo de cruzeiro.", color: "#FFB703" }, { dia: "Terça", tipo: "Descanso", dist: 0, ritmo: "---", obs: "Descanso.", color: "#8A99AD" }, { dia: "Quarta", tipo: "Intervalado", dist: 9, ritmo: "4'45\"", obs: "4x 1500m forte com recuperação ativa.", color: "#FF0055" }, { dia: "Quinta", tipo: "Recuperação", dist: 5, ritmo: "6'10\"", obs: "Regeneração.", color: "#00E676" }, { dia: "Sexta", tipo: "Corrida moderada", dist: 8, ritmo: "5'35\"", obs: "Rodagem firme.", color: "#FFB703" }, { dia: "Sábado", tipo: "Longão", dist: 14, ritmo: "5'50\"", obs: "Adaptação de longa distância.", color: "#FF6B00" }, { dia: "Domingo", tipo: "Descanso", dist: 0, ritmo: "---", obs: "Descanso.", color: "#8A99AD" } ], Avançado: [ { dia: "Segunda", tipo: "Corrida forte", dist: 10, ritmo: "4'15\"", obs: "Limiar anaeróbico elevado.", color: "#FF0055" }, { dia: "Terça", tipo: "Corrida leve", dist: 6, ritmo: "4'55\"", obs: "Recuperação rodada.", color: "#4EA8DE" }, { dia: "Quarta", tipo: "Intervalado", dist: 12, ritmo: "3'55\"", obs: "5x 2000m progressivo.", color: "#FF0055" }, { dia: "Quinta", tipo: "Descanso", dist: 0, ritmo: "---", obs: "Descanso.", color: "#8A99AD" }, { dia: "Sexta", tipo: "Fartlek", dist: 8, ritmo: "Variado", obs: "Estímulos variados em ladeiras.", color: "#FF5400" }, { dia: "Sábado", tipo: "Longão", dist: 18, ritmo: "4'40\"", obs: "Volume extremo para base de endurance.", color: "#FF6B00" }, { dia: "Domingo", tipo: "Descanso", dist: 0, ritmo: "---", obs: "Descanso.", color: "#8A99AD" } ] },
-            "21k": { metaSemanal: 45, Iniciante: [ { dia: "Segunda", tipo: "Corrida leve", dist: 6, ritmo: "7'00\"", obs: "Volume básico aeróbico.", color: "#4EA8DE" }, { dia: "Terça", tipo: "Descanso", dist: 0, ritmo: "---", obs: "Descanso.", color: "#8A99AD" }, { dia: "Quarta", tipo: "Corrida moderada", dist: 8, ritmo: "6'20\"", obs: "Ajuste de ritmo constante.", color: "#FFB703" }, { dia: "Quinta", tipo: "Descanso", dist: 0, ritmo: "---", obs: "Descanso.", color: "#8A99AD" }, { dia: "Sexta", tipo: "Recuperação", dist: 5, ritmo: "7'15\"", obs: "Regenerativo de base.", color: "#00E676" }, { dia: "Sábado", tipo: "Longão", dist: 14, ritmo: "6'50\"", obs: "Aumento de tempo sob esforço.", color: "#FF6B00" }, { dia: "Domingo", tipo: "Descanso", dist: 0, ritmo: "---", obs: "Descanso.", color: "#8A99AD" } ], Intermediário: [ { dia: "Segunda", tipo: "Corrida moderada", dist: 8, ritmo: "5'35\"", obs: "Ritmo confortável ativo.", color: "#FFB703" }, { dia: "Terça", tipo: "Descanso", dist: 0, ritmo: "---", obs: "Descanso.", color: "#8A99AD" }, { dia: "Quarta", tipo: "Intervalado", dist: 10, ritmo: "4'50\"", obs: "3x 3000m no ritmo alvo.", color: "#FF0055" }, { dia: "Quinta", tipo: "Recuperação", dist: 6, ritmo: "6'20\"", obs: "Corrida relaxada.", color: "#00E676" }, { dia: "Sexta", tipo: "Corrida moderada", dist: 8, ritmo: "5'40\"", obs: "Treino de stabilization.", color: "#FFB703" }, { dia: "Sábado", tipo: "Longão", dist: 16, ritmo: "6'00\"", obs: "Grande rodagem semanal.", color: "#FF6B00" }, { dia: "Domingo", tipo: "Descanso", dist: 0, ritmo: "---", obs: "Descanso.", color: "#8A99AD" } ], Avançado: [ { dia: "Segunda", tipo: "Corrida forte", dist: 10, ritmo: "4'20\"", obs: "Pace alvo da Meia Maratona.", color: "#FF0055" }, { dia: "Terça", tipo: "Corrida leve", dist: 8, ritmo: "5'00\"", obs: "Volume secundário.", color: "#4EA8DE" }, { dia: "Quarta", tipo: "Intervalado", dist: 14, ritmo: "4'00\"", obs: "4x 3000m em Z4 com 3' de intervalo.", color: "#FF0055" }, { dia: "Quinta", tipo: "Descanso", dist: 0, ritmo: "---", obs: "Descanso.", color: "#8A99AD" }, { dia: "Sexta", tipo: "Fartlek", dist: 10, ritmo: "Variado", obs: "Pirâmide de intensidade pulmonar.", color: "#FF5400" }, { dia: "Sábado", tipo: "Longão", dist: 22, ritmo: "4'45\"", obs: "Superação do volume oficial.", color: "#FF6B00" }, { dia: "Domingo", tipo: "Descanso", dist: 0, ritmo: "---", obs: "Descanso.", color: "#8A99AD" } ] },
-            "42k": { metaSemanal: 65, Iniciante: [ { dia: "Segunda", tipo: "Corrida leve", dist: 8, ritmo: "7'15\"", obs: "Rodagem estrutural longa.", color: "#4EA8DE" }, { dia: "Terça", tipo: "Descanso", dist: 0, ritmo: "---", obs: "Descanso.", color: "#8A99AD" }, { dia: "Quarta", tipo: "Corrida moderada", dist: 10, ritmo: "6'30\"", obs: "Gestão de fadiga periférica.", color: "#FFB703" }, { dia: "Quinta", tipo: "Descanso", dist: 0, ritmo: "---", obs: "Descanso.", color: "#8A99AD" }, { dia: "Sexta", tipo: "Recuperação", dist: 6, ritmo: "7'30\"", obs: "Trote regenerativo.", color: "#00E676" }, { dia: "Sábado", tipo: "Longão", dist: 24, ritmo: "7'00\"", obs: "Início do lastro de endurance real.", color: "#FF6B00" }, { dia: "Domingo", tipo: "Descanso", dist: 0, ritmo: "---", obs: "Descanso.", color: "#8A99AD" } ], Intermediário: [ { dia: "Segunda", tipo: "Corrida moderada", dist: 10, ritmo: "5'45\"", obs: "Pace disponível aeróbico.", color: "#FFB703" }, { dia: "Terça", tipo: "Descanso", dist: 0, ritmo: "---", obs: "Descanso.", color: "#8A99AD" }, { dia: "Quarta", tipo: "Intervalado", dist: 14, ritmo: "5'00\"", obs: "4x 3000m com 1km leve entre eles.", color: "#FF0055" }, { dia: "Quinta", tipo: "Recuperação", dist: 8, ritmo: "6'30\"", obs: "Manutenção de volume.", color: "#00E676" }, { dia: "Sexta", tipo: "Corrida moderada", dist: 10, ritmo: "5'50\"", obs: "Simulação de cansaço acumulado.", color: "#FFB703" }, { dia: "Sábado", tipo: "Longão", dist: 28, ritmo: "6'10\"", obs: "Estratégia nutricional e hidratação.", color: "#FF6B00" }, { dia: "Domingo", tipo: "Descanso", dist: 0, ritmo: "---", obs: "Descanso.", color: "#8A99AD" } ], Avançado: [ { dia: "Segunda", tipo: "Corrida forte", dist: 12, ritmo: "4'30\"", obs: "Ritmo de prova estável.", color: "#FF0055" }, { dia: "Terça", tipo: "Corrida leve", dist: 10, ritmo: "5'10\"", obs: "Limpeza de lactato acumulado.", color: "#4EA8DE" }, { dia: "Quarta", tipo: "Intervalado", dist: 16, ritmo: "4'05\"", obs: "3x 4000m em ritmo progressivo.", color: "#FF0055" }, { dia: "Quinta", tipo: "Recuperação", dist: 8, ritmo: "5'30\"", obs: "Recuperação rodada.", color: "#00E676" }, { dia: "Sexta", tipo: "Corrida moderada", dist: 12, ritmo: "4'45\"", obs: "Foco mental refinado.", color: "#FFB703" }, { dia: "Sábado", tipo: "Longão", dist: 34, ritmo: "5'15\"", obs: "Pico de rodagem pré-polimento.", color: "#FF6B00" }, { dia: "Domingo", tipo: "Descanso", dist: 0, ritmo: "---", obs: "Descanso.", color: "#8A99AD" } ] }
-        };
-
-        // --- SISTEMA DE PERSISTÊNCIA DE DATA DE EXECUÇÃO ---
-        let RocketState = {
-            distancia: localStorage.getItem('rw_cur_dist') || "5k",
-            nivel: localStorage.getItem('rw_cur_level') || "Iniciante",
-            treinosConcluidos: JSON.parse(localStorage.getItem('rw_pro_concluidos_v2')) || [],
-            historicoRealSemanas: JSON.parse(localStorage.getItem('rw_pro_hist_real')) || [10, 15, 8, 22, 0]
-        };
-
-        let chartEvolucao = null;
-
-        // --- INICIALIZAÇÃO CONTROLADA ---
-        window.addEventListener('DOMContentLoaded', () => {
-            document.getElementById('sheet-distance').value = RocketState.distancia;
-            document.getElementById('sheet-level').value = RocketState.nivel;
-
-            setTimeout(() => {
-                document.getElementById('splash-screen').classList.add('fade-out');
-                atualizarPainelGeral();
-            }, 3000);
-        });
-
-        // --- ARQUITETURA DE ABAS NATIVAS ---
-        function navegarAba(idAba, elementoBotao) {
-            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    <div class="modal-overlay" id="modal-tutorial">
+        <div class="modal-card" style="padding: 20px;">
+            <h2><i class="fa-solid fa-book-open"></i> COMO É FEITO</h2>
             
-            document.getElementById(`page-${idAba}`).classList.add('active');
-            elementoBotao.classList.add('active');
+            <div class="recipe-grid">
+                <div class="recipe-badge"><strong>5g</strong> Amido</div>
+                <div class="recipe-badge"><strong>75ml</strong> Água</div>
+                <div class="recipe-badge"><strong>5ml</strong> Glicerina</div>
+                <div class="recipe-badge"><strong>5ml</strong> Vinagre</div>
+                <div class="recipe-badge" style="grid-column: span 2; text-align: center;">
+                    <strong>5g</strong> Fibra de Coco
+                </div>
+            </div>
 
-            if(idAba === 'perfil') {
-                inicializarGraficoEvolucao();
-            }
-        }
+            <div class="step-container">
+                <h4 id="tuto-passo-titulo">Passo 1 / 3</h4>
+                <p id="tuto-passo-texto">Carregando tutorial...</p>
+            </div>
 
-        // --- TOGGLE INFORMAÇÕES DO CRIADOR ---
-        function toggleCreatorsInfo() {
-            const block = document.getElementById('creator-modal');
-            block.classList.toggle('show');
-        }
+            <div class="tutorial-nav">
+                <button class="btn-tuto" id="btn-tuto-voltar" onclick="mudarPasso(-1)">Voltar</button>
+                <button class="btn-tuto next" id="btn-tuto-avancar" onclick="mudarPasso(1)">Avançar</button>
+            </div>
+            <button class="btn-close-modal" style="width: 100%;" onclick="alternarModal('modal-tutorial', false)">SAIR DO TUTORIAL</button>
+        </div>
+    </div>
 
-        // --- CORE ENGINE: CÁLCULOS MATEMÁTICOS DE SUCESSO ---
-        function atualizarPainelGeral() {
-            const planilhaAtual = RUNNING_DATABASE[RocketState.distancia][RocketState.nivel];
-            const metaRodagem = RUNNING_DATABASE[RocketState.distancia].metaSemanal;
+    <div class="app-screen">
+        <div class="app-header">
+            <div class="header-top">
+                <div class="brand">
+                    <i class="fa-solid fa-microchip"></i>
+                    <h1>SIMUTUB</h1>
+                </div>
+                <div class="badge-massa"><span id="peso-total">0</span>g ativo</div>
+            </div>
+            <div class="header-buttons">
+                <button class="btn-nav-header" onclick="alternarModal('modal-tutorial', true)">
+                    <i class="fa-solid fa-hammer"></i> COMO É FEITO
+                </button>
+                <button class="btn-nav-header" onclick="alternarModal('modal-devs', true)">
+                    <i class="fa-solid fa-code"></i> DEVS
+                </button>
+            </div>
+        </div>
 
-            let kmRodadosCicloAtual = 0;
-            let totalDiasTreinados = 0;
-            let totalKmGeralHistorico = 0;
+        <div class="card">
+            <div class="card-title"><i class="fa-solid fa-dna"></i> Entrada de Biomassa</div>
+            <div class="input-row">
+                <label><i class="fa-solid fa-tree" style="color: #b79457;"></i> Fibra de Coco</label>
+                <div>
+                    <input type="number" class="input-num" id="coco" value="0" min="0" oninput="calcularPrevisao()">
+                    <span style="color: #64748b; font-weight: bold;">g</span>
+                </div>
+            </div>
+            <div class="input-row">
+                <label><i class="fa-solid fa-egg" style="color: #e2e8f0;"></i> Casca de Ovo</label>
+                <div>
+                    <input type="number" class="input-num" id="ovo" value="0" min="0" oninput="calcularPrevisao()">
+                    <span style="color: #64748b; font-weight: bold;">g</span>
+                </div>
+            </div>
+            <div class="input-row">
+                <label><i class="fa-solid fa-lemon" style="color: #ffd166;"></i> Casca de Banana</label>
+                <div>
+                    <input type="number" class="input-num" id="banana" value="0" min="0" oninput="calcularPrevisao()">
+                 <span style="color: #64748b; font-weight: bold;">g</span>
+                </div>
+            </div>
+            <button class="btn-action" onclick="registrarTubete()"><i class="fa-solid fa-bolt"></i> SALVAR TUBETE</button>
+        </div>
 
-            RocketState.treinosConcluidos.forEach(chave => {
-                const parts = chave.split('_'); 
-                const d = parts[0];
-                const n = parts[1];
-                const dia = parts[2];
-                
-                const configSessao = RUNNING_DATABASE[d]?.[n]?.find(x => x.dia === dia);
-                if(configSessao) {
-                    totalKmGeralHistorico += configSessao.dist;
-                    
-                    if(d === RocketState.distancia && n === RocketState.nivel) {
-                        kmRodadosCicloAtual += configSessao.dist;
-                    }
-                }
-                totalDiasTreinados++;
-            });
+        <div class="card">
+            <div class="card-title"><i class="fa-solid fa-wand-magic-sparkles"></i> DADOS ESTIMATIVOS</div>
+            <div class="prediction-display">
+                <div class="prediction-number" id="tempo-resultado">0 Semanas</div>
+                <div class="prediction-label">Tempo de integração biológica</div>
+            </div>
+        </div>
 
-            RocketState.historicoRealSemanas[4] = kmRodadosCicloAtual;
-            localStorage.setItem('rw_pro_hist_real', JSON.stringify(RocketState.historicoRealSemanas));
+        <div class="card" style="flex: 1; display: flex; flex-direction: column;">
+            <div class="card-title"><i class="fa-solid fa-server"></i> Banco de Dados Local <span id="contador">(0)</span></div>
+            <div class="feed-container" id="feed-lista"></div>
+        </div>
+    </div>
+</div>
 
-            document.getElementById('dash-km-semana').innerText = `${kmRodadosCicloAtual.toFixed(1)} km`;
-            document.getElementById('dash-streak').innerText = `${totalDiasTreinados} ${totalDiasTreinados === 1 ? 'dia' : 'dias'}`;
-            document.getElementById('dash-meta-txt').innerText = `${kmRodadosCicloAtual.toFixed(1)} / ${metaRodagem} km`;
-            
-            let pctProgresso = (kmRodadosCicloAtual / metaRodagem) * 100;
-            if (pctProgresso > 100) pctProgresso = 100;
-            document.getElementById('dash-meta-progress').style.width = `${pctProgresso}%`;
+<script>
+let dbTubetes = JSON.parse(localStorage.getItem('simutub_premium_db')) || [];
 
-            renderizarCardsPrincipaisDashboard(planilhaAtual);
-            renderizarListaPlanilhasFoco(planilhaAtual);
-            renderizarCalendarioCiclo(planilhaAtual);
+// SPLASH SCREEN TIMER
+window.addEventListener('DOMContentLoaded', () => {
+    setTimeout(() => { document.getElementById('splash').classList.add('fade-out'); }, 4000);
+    atualizarTutorial();
+});
 
-            document.getElementById('stat-total-runs').innerText = totalDiasTreinados;
-            document.getElementById('stat-total-km').innerText = `${totalKmGeralHistorico.toFixed(1)} km`;
-            document.getElementById('profile-objective').innerText = `Objetivo: ${RocketState.distancia.toUpperCase()} ${RocketState.nivel}`;
+function alternarModal(id, abrir) {
+    const modal = document.getElementById(id);
+    if (abrir) modal.classList.add('active');
+    else modal.classList.remove('active');
+}
 
-            atribuirPacesEspecificos();
-        }
+// LOGICA DO TUTORIAL DO PROCESSO
+let passoAtual = 1;
+const textosTutorial = {
+    1: { titulo: "Passo 1 / 2: Como Fazer", texto: "Misture o amido com a água até formar uma pasta homogênea em fogo baixo. Em seguida, adicione o vinagre e a glicerina. Depois, acrescente a fibra de coco e mexa bem até que todos os ingredientes estejam incorporados." },
+    2: { titulo: "Passo 2 / 2: Moldando", texto: "Deixe a mistura esfriar até ficar morna. Depois, molde-a no formato de um tubete e deixe secar até adquirir resistência para o plantio. 🌱" },
+};
 
-        function renderizarCardsPrincipaisDashboard(planilha) {
-            const containerHoje = document.getElementById('today-workout-container');
-            const containerProximo = document.getElementById('next-workout-container');
+function atualizarTutorial() {
+    document.getElementById('tuto-passo-titulo').innerText = textosTutorial[passoAtual].titulo;
+    document.getElementById('tuto-passo-texto').innerText = textosTutorial[passoAtual].texto;
+    
+    // Mostra a imagem somente no passo final
+    const imagem = document.getElementById('tuto-img');
+    if(passoAtual === 3) {
+        imagem.style.display = 'block';
+    } else {
+        imagem.style.display = 'none';
+    }
 
-            const indexHoje = new Date().getDay(); 
-            const treinoHoje = planilha[indexHoje === 0 ? 6 : indexHoje - 1]; 
-            const treinoProximo = planilha[indexHoje === 6 ? 0 : indexHoje];
+    // Controla estado dos botões
+    document.getElementById('btn-tuto-voltar').style.opacity = passoAtual === 1 ? '0.4' : '1';
+    document.getElementById('btn-tuto-avancar').innerText = passoAtual === 3 ? "Concluir" : "Avançar";
+}
 
-            if(treinoHoje.tipo === "Descanso") {
-                containerHoje.innerHTML = `
-                    <span class="badge-type" style="background: rgba(255,255,255,0.1); color: var(--text-muted);">Recuperação</span>
-                    <h3 style="font-size: 1.2rem; margin-bottom: 4px;">Dia de Descanso</h3>
-                    <p style="font-size: 0.85rem; color: var(--text-muted);">${treinoHoje.obs}</p>
-                `;
-            } else {
-                const chaveCheck = `${RocketState.distancia}_${RocketState.nivel}_${treinoHoje.dia}`;
-                const verificado = RocketState.treinosConcluidos.includes(chaveCheck);
-                containerHoje.innerHTML = `
-                    <div style="display:flex; justify-content:space-between; align-items:flex-start;">
-                        <div>
-                            <span class="badge-type" style="background: ${treinoHoje.color}20; color: ${treinoHoje.color};">${treinoHoje.tipo}</span>
-                            <h3 style="font-size: 1.25rem; margin-bottom: 4px;">${treinoHoje.dist} km no ritmo ${treinoHoje.ritmo}</h3>
-                            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 8px;"><strong>Objetivo:</strong> ${treinoHoje.obs}</p>
-                        </div>
-                        <button class="btn-check ${verificado ? 'checked-active' : ''}" onclick="alternarStatusTreinoId('${chaveCheck}')">✓</button>
-                    </div>
-                `;
-            }
+function mudarPasso(direcao) {
+    passoAtual += direcao;
+    if(passoAtual < 1) passoAtual = 1;
+    if(passoAtual > 3) {
+        passoAtual = 3;
+        alternarModal('modal-tutorial', false); // Fecha ao concluir
+        passoAtual = 1; // Reinicia para a próxima abertura
+    }
+    atualizarTutorial();
+}
 
-            containerProximo.innerHTML = `
-                <span class="badge-type" style="background: rgba(255,255,255,0.05); color: var(--text-muted);">${treinoProximo.dia} - ${treinoProximo.tipo}</span>
-                <h4 style="font-size: 1.1rem; margin-bottom: 2px;">${treinoProximo.dist > 0 ? `${treinoProximo.dist} km` : ''} ${treinoProximo.ritmo}</h4>
-                <p style="font-size: 0.8rem; color: var(--text-muted);">${treinoProximo.obs}</p>
-            `;
-        }
+// CÁLCULOS E REQUISITOS DO APP
+function calcularPrevisao() {
+    let coco = parseFloat(document.getElementById('coco').value) || 0;
+    let ovo = parseFloat(document.getElementById('ovo').value) || 0;
+    let banana = parseFloat(document.getElementById('banana').value) || 0;
+    let pesoTotal = coco + ovo + banana;
+    document.getElementById('peso-total').innerText = pesoTotal.toFixed(1);
 
-        function renderizarListaPlanilhasFoco(planilha) {
-            const container = document.getElementById('days-list-container');
-            document.getElementById('sheet-title-display').innerText = `Ciclo Focado: ${RocketState.distancia.toUpperCase()} - Nível ${RocketState.nivel}`;
-            container.innerHTML = "";
+    let semanas = 0;
+    if (pesoTotal > 0) {
+        semanas = Math.round((coco * 1.6) + (ovo * 0.5) + (banana * 0.4));
+        if (semanas < 3) semanas = 3; 
+    }
+    document.getElementById('tempo-resultado').innerText = semanas + " Semanas";
+    return { coco, ovo, banana, semanas, pesoTotal };
+}
 
-            planilha.forEach(t => {
-                const chaveCheck = `${RocketState.distancia}_${RocketState.nivel}_${t.dia}`;
-                const feito = RocketState.treinosConcluidos.includes(chaveCheck);
+function registrarTubete() {
+    let dados = calcularPrevisao();
+    if (dados.pesoTotal <= 0) { alert("Digite valores válidos de biomassa."); return; }
 
-                const item = document.createElement('div');
-                item.className = `day-strip-item ${feito ? 'completed' : ''}`;
-                item.innerHTML = `
-                    <div style="max-width: 80%;">
-                        <div style="display:flex; align-items:center; gap:8px; margin-bottom: 4px;">
-                            <span style="font-size: 0.75rem; font-weight:800; color: var(--text-muted); text-transform:uppercase;">${t.dia}</span>
-                            <span style="font-size: 0.7rem; font-weight:700; background: ${t.color}20; color: ${t.color}; padding:2px 6px; border-radius:4px; text-transform:uppercase;">${t.tipo}</span>
-                        </div>
-                        <h4 style="font-size: 1.1rem; font-weight:800;">${t.dist > 0 ? `${t.dist} km` : ''} ${t.ritmo !== '---' ? `at pace ${t.ritmo}` : 'Descanso'}</h4>
-                        <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">${t.obs}</p>
-                    </div>
-                    <div>
-                        <button class="btn-check ${feito ? 'checked-active' : ''}" onclick="alternarStatusTreinoId('${chaveCheck}')">✓</button>
-                    </div>
-                `;
-                container.appendChild(item);
-            });
-        }
+    dbTubetes.push({
+        id: Date.now(),
+        data: new Date().toLocaleDateString('pt-BR'),
+        hora: new Date().toLocaleTimeString('pt-BR', {hour: '2-digit', minute:'2-digit'}),
+        coco: dados.coco, ovo: dados.ovo, banana: dados.banana,
+        semanas: dados.semanas, peso: dados.pesoTotal
+    });
+    localStorage.setItem('simutub_premium_db', JSON.stringify(dbTubetes));
+    renderizarFeed();
+}
 
-        function renderizarCalendarioCiclo(planilha) {
-            const grid = document.querySelector('.calendar-grid');
-            document.querySelectorAll('.calendar-day-cell').forEach(c => c.remove());
+function deletarRegistro(id) {
+    dbTubetes = dbTubetes.filter(item => item.id !== id);
+    localStorage.setItem('simutub_premium_db', JSON.stringify(dbTubetes));
+    renderizarFeed();
+}
 
-            const celulaVazia = document.createElement('div');
-            celulaVazia.className = 'calendar-day-cell rest';
-            celulaVazia.style.opacity = "0";
-            grid.appendChild(celulaVazia);
+function renderizarFeed() {
+    let feedContainer = document.getElementById('feed-lista');
+    feedContainer.innerHTML = '';
+    document.getElementById('contador').innerText = dbTubetes.length;
 
-            for (let diaDoMes = 1; diaDoMes <= 30; diaDoMes++) {
-                const indexDiaSemana = (diaDoMes - 1) % 7;
-                const correspondenteTreino = planilha[indexDiaSemana];
+    if(dbTubetes.length === 0) {
+        feedContainer.innerHTML = `<p style="color:#475569; font-size:12px; text-align:center; padding: 30px;">Aguardando inserção de dados...</p>`;
+        return;
+    }
 
-                const celula = document.createElement('div');
-                celula.className = 'calendar-day-cell';
-                celula.innerText = diaDoMes;
+    dbTubetes.slice().reverse().forEach((tubete, index) => {
+        let indiceReal = dbTubetes.length - index;
+        feedContainer.innerHTML += `
+            <div class="feed-item">
+                <h4><span>LOTE #${indiceReal}</span><button class="btn-delete" onclick="deletarRegistro(${tubete.id})"><i class="fa-solid fa-trash-can"></i></button></h4>
+                <p><strong>Massa:</strong> ${tubete.peso.toFixed(1)}g em ${tubete.data} às ${tubete.hora}</p>
+                <p style="font-size: 11px; color:#64748b;">Composição: ${tubete.coco}g coco | ${tubete.ovo}g ovo | ${tubete.banana}g banana</p>
+                <p style="color:#70e000; font-weight: bold; font-size: 11px; margin-top:4px;"><i class="fa-solid fa-hourglass-start"></i> INTEGRAÇÃO: ${tubete.semanas} SEMANAS</p>
+            </div>`;
+    });
+}
 
-                if(correspondenteTreino.tipo === "Descanso") {
-                    celula.classList.add('rest');
-                } else {
-                    celula.classList.add('has-workout');
-                    const chaveCheck = `${RocketState.distancia}_${RocketState.nivel}_${correspondenteTreino.dia}`;
-                    if(RocketState.treinosConcluidos.includes(chaveCheck)) {
-                        celula.classList.add('done');
-                    }
-                }
-                grid.appendChild(celula);
-            }
-        }
-
-        function alternarStatusTreinoId(idChave) {
-            const index = RocketState.treinosConcluidos.indexOf(idChave);
-            
-            if(index === -1) {
-                RocketState.treinosConcluidos.push(idChave);
-            } else {
-                RocketState.treinosConcluidos.splice(index, 1);
-            }
-
-            localStorage.setItem('rw_pro_concluidos_v2', JSON.stringify(RocketState.treinosConcluidos));
-            atualizarPainelGeral();
-        }
-
-        function trocarPlanilhaAtiva() {
-            RocketState.distancia = document.getElementById('sheet-distance').value;
-            RocketState.nivel = document.getElementById('sheet-level').value;
-            
-            localStorage.setItem('rw_cur_dist', RocketState.distancia);
-            localStorage.setItem('rw_cur_level', RocketState.nivel);
-            
-            atualizarPainelGeral();
-        }
-
-        function atribuirPacesEspecificos() {
-            if (RocketState.treinosConcluidos.length === 0) {
-                document.getElementById('stat-best-pace').innerText = `--'--"`;
-                document.getElementById('stat-avg-pace').innerText = `--'--"`;
-                return;
-            }
-
-            if (RocketState.nivel === "Iniciante") {
-                document.getElementById('stat-best-pace').innerText = "5'45\"";
-                document.getElementById('stat-avg-pace').innerText = "6'30\"";
-            } else if (RocketState.nivel === "Intermediário") {
-                document.getElementById('stat-best-pace').innerText = "4'30\"";
-                document.getElementById('stat-avg-pace').innerText = "5'15\"";
-            } else {
-                document.getElementById('stat-best-pace').innerText = "3'40\"";
-                document.getElementById('stat-avg-pace').innerText = "4'20\"";
-            }
-        }
-
-        function inicializarGraficoEvolucao() {
-            const ctx = document.getElementById('evolutionChart').getContext('2d');
-            
-            if(chartEvolucao) {
-                chartEvolucao.destroy();
-            }
-
-            chartEvolucao = new Chart(ctx, {
-                type: 'bar',
-                data: {
-                    labels: ['Semana 1', 'Semana 2', 'Semana 3', 'Semana 4', 'Atual'],
-                    datasets: [{
-                        label: 'Volume Semanal Realizado',
-                        data: RocketState.historicoRealSemanas,
-                        backgroundColor: '#FF6B00',
-                        borderRadius: 6,
-                        borderSkipped: false
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: { legend: { display: false } },
-                    scales: {
-                        x: { grid: { display: false }, ticks: { color: '#8A99AD' } },
-                        y: { grid: { color: '#1E2640' }, ticks: { color: '#8A99AD' } }
-                    }
-                }
-            });
-        }
-    </script>
+calcularPrevisao();
+renderizarFeed();
+</script>
 </body>
 </html>
